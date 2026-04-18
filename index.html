@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aakash's Content Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #222;
+    --border: #2a2a2a;
+    --border2: #333;
+    --text: #f0f0f0;
+    --text2: #888;
+    --text3: #555;
+    --li: #4f8ef7;
+    --li-bg: #0d1f3c;
+    --li-text: #7aadff;
+    --ig: #e8608a;
+    --ig-bg: #2a0f1a;
+    --ig-text: #f09ab8;
+    --done: #4caf7d;
+    --done-bg: #0a1f14;
+    --missed: #e05c5c;
+    --missed-bg: #1f0a0a;
+    --sched: #7c6af7;
+    --sched-bg: #16123a;
+    --accent: #f0e040;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .container { max-width: 860px; margin: 0 auto; }
+
+  header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .header-left h1 {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+
+  .header-left p {
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .week-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px 10px;
+  }
+
+  .week-nav button {
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .week-nav button:hover { background: var(--border); color: var(--text); }
+
+  .week-nav span {
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text);
+    min-width: 140px;
+    text-align: center;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 6px;
+  }
+
+  .stat-val {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .stat-val.accent { color: var(--accent); }
+
+  .grid-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .grid-section-title {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 1rem;
+  }
+
+  .grid-header {
+    display: grid;
+    grid-template-columns: 90px repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .day-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    padding: 4px 0;
+  }
+
+  .day-label.today { color: var(--accent); }
+
+  .platform-row {
+    display: grid;
+    grid-template-columns: 90px repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 6px;
+    align-items: center;
+  }
+
+  .platform-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .platform-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .cell {
+    height: 42px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .cell.clickable { cursor: pointer; }
+  .cell.clickable:hover { filter: brightness(1.2); }
+
+  .cell.empty { background: transparent; }
+
+  .cell.scheduled {
+    background: var(--sched-bg);
+    border-color: var(--sched);
+  }
+
+  .cell.done {
+    background: var(--done-bg);
+    border-color: var(--done);
+  }
+
+  .cell.missed {
+    background: var(--missed-bg);
+    border-color: var(--missed);
+  }
+
+  .cell-icon { font-size: 14px; }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 0.75rem 1.25rem;
+    font-size: 13px;
+    color: var(--text);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.25s;
+    z-index: 100;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  .tasks-section { margin-top: 1.5rem; }
+
+  .tasks-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .tasks-title {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .task-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
+
+  .task-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.9rem 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .task-card:hover { border-color: var(--border2); background: var(--surface2); }
+
+  .task-card.done-task { opacity: 0.45; }
+
+  .check-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border2);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .task-card.done-task .check-circle {
+    background: var(--done);
+    border-color: var(--done);
+  }
+
+  .check-svg { display: none; }
+  .task-card.done-task .check-svg { display: block; }
+
+  .task-info { flex: 1; min-width: 0; }
+
+  .task-title {
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .task-card.done-task .task-title {
+    text-decoration: line-through;
+    color: var(--text3);
+  }
+
+  .task-day { font-size: 12px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+  .badge {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .badge.li { background: var(--li-bg); color: var(--li-text); }
+  .badge.ig { background: var(--ig-bg); color: var(--ig-text); }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+    border-radius: 4px;
+    transition: color 0.15s;
+    line-height: 1;
+  }
+
+  .delete-btn:hover { color: var(--missed); }
+
+  .add-form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+  }
+
+  .add-form-title {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 1rem;
+  }
+
+  .add-form-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .add-form input, .add-form select {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .add-form input { flex: 1; min-width: 180px; }
+  .add-form input:focus, .add-form select:focus { border-color: var(--sched); }
+
+  .add-form select option { background: var(--surface2); }
+
+  .add-btn {
+    background: var(--accent);
+    color: #111;
+    border: none;
+    border-radius: var(--radius);
+    padding: 9px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+  }
+
+  .add-btn:hover { opacity: 0.85; }
+
+  .empty-tasks {
+    font-size: 13px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    padding: 0.5rem 0;
+  }
+
+  @media (max-width: 600px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .grid-header { grid-template-columns: 60px repeat(7, 1fr); gap: 4px; }
+    .platform-row { grid-template-columns: 60px repeat(7, 1fr); gap: 4px; }
+    .platform-name { font-size: 10px; }
+    .cell { height: 34px; }
+    .day-label { font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="header-left">
+      <h1>Content board</h1>
+      <p>3x LinkedIn &nbsp;·&nbsp; 2x Instagram &nbsp;·&nbsp; every week</p>
+    </div>
+    <div class="week-nav">
+      <button onclick="changeWeek(-1)">&#8592;</button>
+      <span id="week-label"></span>
+      <button onclick="changeWeek(1)">&#8594;</button>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-label">This week</div><div class="stat-val accent" id="stat-week">0/5</div></div>
+    <div class="stat"><div class="stat-label">Streak</div><div class="stat-val" id="stat-streak">0 wks</div></div>
+    <div class="stat"><div class="stat-label">LinkedIn</div><div class="stat-val" id="stat-li">0/3</div></div>
+    <div class="stat"><div class="stat-label">Instagram</div><div class="stat-val" id="stat-ig">0/2</div></div>
+  </div>
+
+  <div class="grid-section">
+    <div class="grid-section-title">Weekly schedule — click a cell to mark done / missed</div>
+    <div class="grid-header">
+      <div></div>
+      <div class="day-label" id="dlabel-0">Mon</div>
+      <div class="day-label" id="dlabel-1">Tue</div>
+      <div class="day-label" id="dlabel-2">Wed</div>
+      <div class="day-label" id="dlabel-3">Thu</div>
+      <div class="day-label" id="dlabel-4">Fri</div>
+      <div class="day-label" id="dlabel-5">Sat</div>
+      <div class="day-label" id="dlabel-6">Sun</div>
+    </div>
+    <div class="platform-row" id="li-row">
+      <div class="platform-name">
+        <div class="platform-dot" style="background:var(--li);"></div>LinkedIn
+      </div>
+    </div>
+    <div class="platform-row" id="ig-row">
+      <div class="platform-name">
+        <div class="platform-dot" style="background:var(--ig);"></div>Instagram
+      </div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--sched);"></div>scheduled</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--done);"></div>done</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--missed);"></div>missed</div>
+    </div>
+  </div>
+
+  <div class="tasks-section">
+    <div class="tasks-header">
+      <div class="tasks-title">This week's tasks</div>
+    </div>
+    <div class="task-list" id="task-list"></div>
+    <div class="add-form">
+      <div class="add-form-title">Add a post idea</div>
+      <div class="add-form-row">
+        <input type="text" id="new-title" placeholder="e.g. Share my biggest mistake this week" />
+        <select id="new-platform">
+          <option value="LinkedIn">LinkedIn</option>
+          <option value="Instagram">Instagram</option>
+        </select>
+        <select id="new-day">
+          <option value="0">Monday</option>
+          <option value="1">Tuesday</option>
+          <option value="2">Wednesday</option>
+          <option value="3">Thursday</option>
+          <option value="4">Friday</option>
+          <option value="5">Saturday</option>
+          <option value="6">Sunday</option>
+        </select>
+        <button class="add-btn" onclick="addTask()">+ Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const LI_DAYS = [0, 2, 4];
+const IG_DAYS = [1, 4];
+const DAY_NAMES = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const DAY_SHORT = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const ICONS = { scheduled: '○', done: '✓', missed: '✕' };
+
+let weekOffset = 0;
+let db = {};
+
+function load() {
+  try { db = JSON.parse(localStorage.getItem('aakash_board_v2') || '{}'); } catch { db = {}; }
+}
+
+function save() {
+  try { localStorage.setItem('aakash_board_v2', JSON.stringify(db)); } catch {}
+}
+
+function getMonday(offset) {
+  const d = new Date();
+  const day = d.getDay();
+  const diff = (day === 0 ? -6 : 1 - day);
+  d.setDate(d.getDate() + diff + offset * 7);
+  d.setHours(0,0,0,0);
+  return d;
+}
+
+function getWeekDates(offset) {
+  const mon = getMonday(offset);
+  return Array.from({length:7}, (_, i) => {
+    const d = new Date(mon);
+    d.setDate(mon.getDate() + i);
+    return d;
+  });
+}
+
+function weekKey(offset) {
+  const mon = getMonday(offset);
+  return mon.toISOString().slice(0,10);
+}
+
+function getCellStatus(wk, platform, dayIdx) {
+  return db[wk]?.[platform]?.[dayIdx] ?? null;
+}
+
+function setCellStatus(wk, platform, dayIdx, status) {
+  if (!db[wk]) db[wk] = {};
+  if (!db[wk][platform]) db[wk][platform] = {};
+  db[wk][platform][dayIdx] = status;
+  save();
+}
+
+function getTasks(wk) {
+  return db[wk]?.tasks ?? null;
+}
+
+function setTasks(wk, tasks) {
+  if (!db[wk]) db[wk] = {};
+  db[wk].tasks = tasks;
+  save();
+}
+
+function getDefaultTasks() {
+  return [
+    { id: Date.now() + 1, title: 'Day 1 building in public post', platform: 'LinkedIn', day: 0, done: false },
+    { id: Date.now() + 2, title: 'Tease what you are building (reel)', platform: 'Instagram', day: 1, done: false },
+    { id: Date.now() + 3, title: 'Share one thing you learned this week', platform: 'LinkedIn', day: 2, done: false },
+    { id: Date.now() + 4, title: 'Behind the scenes of building', platform: 'Instagram', day: 3, done: false },
+    { id: Date.now() + 5, title: 'Weekly update — wins and struggles', platform: 'LinkedIn', day: 4, done: false },
+  ];
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function cycleCellStatus(wk, platform, dayIdx) {
+  const cur = getCellStatus(wk, platform, dayIdx) || 'scheduled';
+  const next = cur === 'scheduled' ? 'done' : cur === 'done' ? 'missed' : 'scheduled';
+  setCellStatus(wk, platform, dayIdx, next);
+  const msgs = { done: 'Posted! Keep going Aakash.', missed: 'Marked missed. Tomorrow is another day.', scheduled: 'Reset to scheduled.' };
+  showToast(msgs[next]);
+  render();
+}
+
+function renderDayLabels(dates) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  dates.forEach((d, i) => {
+    const el = document.getElementById('dlabel-' + i);
+    if (!el) return;
+    el.textContent = DAY_SHORT[i];
+    el.classList.toggle('today', d.getTime() === today.getTime());
+  });
+}
+
+function renderGrid(wk, dates) {
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  [['li-row', 'LinkedIn', LI_DAYS], ['ig-row', 'Instagram', IG_DAYS]].forEach(([rowId, platform, scheduledDays]) => {
+    const row = document.getElementById(rowId);
+    row.querySelectorAll('.cell').forEach(c => c.remove());
+
+    dates.forEach((date, i) => {
+      const cell = document.createElement('div');
+      const isScheduled = scheduledDays.includes(i);
+
+      if (!isScheduled) {
+        cell.className = 'cell empty';
+      } else {
+        const saved = getCellStatus(wk, platform, i);
+        const isPast = date < today;
+        const status = saved || (isPast ? 'missed' : 'scheduled');
+
+        if (!saved && isPast) {
+          setCellStatus(wk, platform, i, 'missed');
+        }
+
+        cell.className = 'cell clickable ' + status;
+        cell.innerHTML = `<span class="cell-icon">${ICONS[status]}</span>`;
+        cell.title = `${DAY_NAMES[i]} — ${platform} — click to update`;
+        cell.onclick = () => cycleCellStatus(wk, platform, i);
+      }
+      row.appendChild(cell);
+    });
+  });
+}
+
+function renderStats(wk) {
+  const liDone = LI_DAYS.filter(i => getCellStatus(wk, 'LinkedIn', i) === 'done').length;
+  const igDone = IG_DAYS.filter(i => getCellStatus(wk, 'Instagram', i) === 'done').length;
+  document.getElementById('stat-week').textContent = (liDone + igDone) + '/5';
+  document.getElementById('stat-li').textContent = liDone + '/3';
+  document.getElementById('stat-ig').textContent = igDone + '/2';
+
+  let streak = 0;
+  for (let w = 0; w >= -52; w--) {
+    const k = weekKey(w);
+    const ld = LI_DAYS.filter(i => getCellStatus(k, 'LinkedIn', i) === 'done').length;
+    const id = IG_DAYS.filter(i => getCellStatus(k, 'Instagram', i) === 'done').length;
+    if (ld >= 3 && id >= 2) streak++;
+    else if (w < 0) break;
+  }
+  document.getElementById('stat-streak').textContent = streak + ' wks';
+}
+
+function renderTasks(wk) {
+  const list = document.getElementById('task-list');
+  list.innerHTML = '';
+
+  let tasks = getTasks(wk);
+  if (!tasks) {
+    tasks = weekOffset === 0 ? getDefaultTasks() : [];
+    setTasks(wk, tasks);
+  }
+
+  if (!tasks.length) {
+    list.innerHTML = '<div class="empty-tasks">No tasks yet. Add one below.</div>';
+    return;
+  }
+
+  tasks.forEach((task, idx) => {
+    const card = document.createElement('div');
+    card.className = 'task-card' + (task.done ? ' done-task' : '');
+
+    card.innerHTML = `
+      <div class="check-circle">
+        <svg class="check-svg" width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M2.5 6l2.5 2.5L9.5 3.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="task-info">
+        <div class="task-title">${task.title}</div>
+        <div class="task-day">${DAY_NAMES[task.day] || ''}</div>
+      </div>
+      <span class="badge ${task.platform === 'LinkedIn' ? 'li' : 'ig'}">${task.platform}</span>
+      <button class="delete-btn" data-idx="${idx}" title="Delete">&#215;</button>
+    `;
+
+    card.querySelector('.check-circle').onclick = (e) => {
+      e.stopPropagation();
+      tasks[idx].done = !tasks[idx].done;
+      setTasks(wk, tasks);
+
+      const platform = task.platform;
+      const dayIdx = task.day;
+      const scheduledDays = platform === 'LinkedIn' ? LI_DAYS : IG_DAYS;
+      if (scheduledDays.includes(dayIdx)) {
+        const newStatus = tasks[idx].done ? 'done' : 'scheduled';
+        setCellStatus(wk, platform, dayIdx, newStatus);
+        showToast(tasks[idx].done ? 'Posted! Grid updated.' : 'Unmarked. Grid updated.');
+      } else {
+        showToast(tasks[idx].done ? 'Task done!' : 'Task unmarked.');
+      }
+      render();
+    };
+
+    card.querySelector('.delete-btn').onclick = (e) => {
+      e.stopPropagation();
+      tasks.splice(idx, 1);
+      setTasks(wk, tasks);
+      render();
+    };
+
+    list.appendChild(card);
+  });
+}
+
+function renderWeekLabel(dates) {
+  const fmt = d => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  document.getElementById('week-label').textContent = fmt(dates[0]) + ' – ' + fmt(dates[6]);
+}
+
+function render() {
+  const wk = weekKey(weekOffset);
+  const dates = getWeekDates(weekOffset);
+  renderWeekLabel(dates);
+  renderDayLabels(dates);
+  renderGrid(wk, dates);
+  renderStats(wk);
+  renderTasks(wk);
+}
+
+function changeWeek(dir) {
+  weekOffset += dir;
+  render();
+}
+
+function addTask() {
+  const title = document.getElementById('new-title').value.trim();
+  if (!title) { showToast('Add a title first!'); return; }
+  const platform = document.getElementById('new-platform').value;
+  const day = parseInt(document.getElementById('new-day').value);
+  const wk = weekKey(weekOffset);
+  const tasks = getTasks(wk) || [];
+  tasks.push({ id: Date.now(), title, platform, day, done: false });
+  setTasks(wk, tasks);
+  document.getElementById('new-title').value = '';
+  showToast('Task added!');
+  render();
+}
+
+document.getElementById('new-title').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addTask();
+});
+
+load();
+render();
+</script>
+</body>
+</html>
